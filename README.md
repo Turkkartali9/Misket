@@ -1,10 +1,10 @@
 # Misket
 
-[WebSocket sürümü](https://misket-oyun.baynokta12345.workers.dev) · [Alternatif oyun sunucusu](https://misket-oyun-62.publicecho257.chatgpt.site) · [Türkçe kurulum rehberi](BASLA.md)
+[Misket oyna](https://turkkartali9.github.io/Misket/) · [Türkçe kurulum rehberi](BASLA.md)
 
 Misket, 2–6 arkadaşın aynı odada oynayabileceği altı Türkçe tarayıcı oyunu içerir. Bir takma ad ve karakter seç, oda kur ve beş karakterli kodu paylaş. Oda sahibi her oyun sonunda lobiye dönerek yeni bir oyun seçebilir.
  
-Arkadaşlarınla aynı bağlantıyı kullan. İki sunucunun odaları birbirinden bağımsızdır.
+Arkadaşlarınla aynı bağlantıyı kullan. GitHub Pages sürümü mevcut HTTP oda sunucusuna bağlanır. Kendi kurduğun WebSocket sunucusunun odaları ayrıdır.
 
 | Oyun | Nasıl oynanır? |
 | --- | --- |
@@ -39,6 +39,10 @@ Oda kodunu bilen kişiler lobiye katılabilir. Sohbet ve çizimlerde kişisel bi
 Hata bildirirken oynadığın modu, tarayıcıyı ve sorunu tekrarlamak için gereken adımları yaz. Oda kodlarını veya hesap bilgilerini paylaşma.
 
 [Üçüncü taraf lisansları](public/LISANSLAR.txt)
+
+## GitHub Pages sürümü
+
+GitHub Pages, main dalındaki docs klasörünü yayınlar. Bu sürümün istemci kodu src/pages-client.tsx dosyasındadır. API adresi docs/index.html dosyasının başında tanımlanır. WebSocket sürümü public klasöründen bağımsız olarak yayınlanır.
 
 ## Lisans
 
