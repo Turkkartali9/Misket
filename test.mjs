@@ -13,10 +13,10 @@ async function open(room,name,id=crypto.randomUUID()){
  if(c.closed)throw Error(c.closed)
  return c
 }
-async function team(){
+async function team(size=6){
  let a=await open('new','A')
- let group=[a,...await Promise.all(Array.from({length:5},(_,i)=>open(a.code,'P'+i)))]
- await until(()=>group.every(z=>z.p.length===6))
+ let group=[a,...await Promise.all(Array.from({length:size-1},(_,i)=>open(a.code,'P'+i)))]
+ await until(()=>group.every(z=>z.p.length===size))
  return group.sort((x,y)=>x.me-y.me)
 }
 async function test(group,g){
@@ -38,9 +38,9 @@ async function test(group,g){
  }
  group.slice(1).forEach(c=>c.send('chat',a.answer))
  }else if(g===2){
- let k=group.find(c=>c.role==='Katil');assert(!k.answer);assert.equal(group.filter(c=>c.answer).length,5)
+ let k=group.find(c=>c.role==='Katil');assert(!k.answer);assert.equal(group.filter(c=>c.answer).length,group.length-1)
  group.forEach(c=>c.send('submit','İpucu'));await until(()=>group.every(c=>c.phase==='vote'))
- group.forEach(c=>c.send('vote',c===k?(c.me+1)%6:k.me))
+ group.forEach(c=>c.send('vote',c===k?(c.me+1)%group.length:k.me))
  }else if(g===3||g===4)group.forEach(c=>c.send(g===3?'submit':'vote',g===3?'kedi':3))
  else{a.send('story',['bir','iki','üç']);await until(()=>group.every(c=>c.phase==='vote'));group.slice(1).forEach(c=>c.send('vote',c.choices.indexOf('üç')))}
  await until(()=>group.every(c=>c.phase==='result'))
@@ -49,8 +49,8 @@ async function test(group,g){
  a.send('lobby');await until(()=>group.every(c=>c.phase==='lobby'));group.forEach(c=>delete c.patch)
 }
 assert.equal((await fetch(root)).status,200)
-let groups=await Promise.all(Array.from({length:5},team))
-console.log('5 × 6 OK')
+let groups=await Promise.all(Array.from({length:5},()=>team()))
+groups.push(await team(13));console.log('5 × 6 + 13 OK')
 for(let g=0;g<6;g++){await Promise.all(groups.map(group=>test(group,g)));console.log(g,'OK')}
 let before=count;await pause(1500);assert.equal(count,before)
 console.log('Idle OK')

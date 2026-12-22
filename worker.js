@@ -1,3 +1,4 @@
+import {begin,play} from './extra.js'
 // @ts-nocheck
 
 const words="patates korsan zürafa penguen şemsiye kitaplık elektrik dondurma kaktüs uzaylı kaplumbağa karınca tavşan makarna kelebek volkan ahtapot karpuz şeftali mandalina ananas limonata otobüs baykuş kabak salyangoz havuç dürbün palyaço pizza çorap terlik piyano davul balina süpürge mikroskop domates balon bisiklet robot".split(' ')
@@ -10,9 +11,10 @@ const pick=a=>a[rand(a.length)]
 function shuffle(a){let b=a.slice();for(let i=b.length-1;i>0;i--){let j=rand(i+1);[b[i],b[j]]=[b[j],b[i]]}return b}
 const norm=s=>String(s).toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[^a-z0-9]/g,'')
 function round(r,t){
-let g=r.game,deck=[words,words,places,prompts,likely,[]][g],choices=shuffle(deck.filter(s=>!r.used.includes(s))).slice(0,3)
-if(g>=2)r.used.push(choices[0])
+let g=r.game,deck=[words,words,places,prompts,likely,[]][g]||[],choices=shuffle(deck.filter(s=>!r.used.includes(s))).slice(0,3)
+if(g>=2&&g<5)r.used.push(choices[0])
 Object.assign(r,{phase:g<2?'choose':'play',q:g===3||g===4?choices[0]:'',a:g===2?choices[0]:'',choices,artist:g<2||g===5?r.n%r.p.length:-1,killer:g===2?rand(r.p.length):-1,lines:[],chat:[],seq:0,entries:{},votes:{},gain:r.p.map(()=>0),end:t+[15000,15000,45000,30000,25000,90000][g]})
+if(g>=6)begin(r,t,rand,shuffle)
 }
 function choose(r,t,i){r.phase='play';r.a=r.choices[i];r.used.push(r.a);r.end=t+(r.game?90000:75000)}
 function finish(r){
@@ -29,6 +31,7 @@ r.phase='result';r.p.forEach((p,i)=>p.score+=r.gain[i])
 }
 function update(r,me,op,value,t){
 let g=r.game,own=me===r.artist,N=r.p.length,late=t>=r.end,s=typeof value==='string'?value.trim().slice(0,90):'',idx=Number.isInteger(value)&&value>=0
+if(g>=6)return play(r,me,op,value,t,finish)
 if(r.phase==='choose'){if(late||own&&op==='choose'&&idx&&value<3)choose(r,t,late?0:value);return}
 let voting=r.phase==='vote'
 if(!late){
@@ -47,10 +50,10 @@ if(!voting&&(g===2&&(late||entered===N)||g===5&&r.a!=='')){r.phase='vote';r.end=
 if(late||(voting?voted===N-(g===5?1:0):g<2?entered===N-1:g===3?entered===N:g===4?voted===N:false))finish(r)
 }
 function view(r,me,t,full){let code=r.code,version=r.version
-let {a,used,killer,choices,entries={},votes={},lines,seq,missing,expires,...pub}=r,g=r.game,done=r.phase==='result',own=me===r.artist
-return ({...pub,t,code,me,v:version,p:r.p.map(({id,...p})=>p),
+let {history,flash,a,used,killer,choices,entries={},votes={},lines,seq,missing,expires,...pub}=r,g=r.game,done=r.phase==='result',own=me===r.artist
+return ({...pub,gain:done?r.gain:undefined,t,code,me,v:version,p:r.p.map(({id,...p})=>p),
 lines:!full?undefined:g===1&&own&&!done?[]:lines,seq:own?seq:0,
-choices:g<2&&own&&r.phase==='choose'||g===5&&(r.phase==='vote'||done)?choices:[],
+choices:g===6||g===10||g<2&&own&&r.phase==='choose'||g===5&&(r.phase==='vote'||done)?choices:[],
 entries:done||g===2&&r.phase==='vote'?entries:{[me]:entries[me]},votes:done?votes:{[me]:votes[me]},
 count:Object.keys(r.phase==='vote'||g===4?votes:entries).length,
 killer:done?killer:undefined,role:g===2?(me===killer?'Katil':'Tanık'):'',
@@ -80,7 +83,7 @@ export class Room {
   }
   fetch(req){
     let params=new URL(req.url).searchParams
-    if(this.ctx.getWebSockets().length>=12)return new Response('Dolu',{status:429})
+    if(this.ctx.getWebSockets().length>=26)return new Response('Dolu',{status:429})
     let [client,ws]=Object.values(new WebSocketPair())
     this.ctx.acceptWebSocket(ws)
     ws.serializeAttachment({code:params.get('code'),make:params.get('room')==='new',until:Date.now()+12000})
@@ -90,6 +93,7 @@ export class Room {
   schedule(){
     let r=this.r,at=r?.expires||Infinity
     if(r){
+      if(r.game===9&&r.phase==='play'&&!r.light)at=Math.min(at,r.flash)
       if(active(r))at=Math.min(at,r.end)
       if(r.phase==='play'&&r.game<2&&!r.hint)at=Math.min(at,r.end-25000)
       for(let ts of Object.values(r.missing))at=Math.min(at,ts)
@@ -116,12 +120,12 @@ export class Room {
   }
   join(ws,a,x,t){
     let {id,name,av}=x,r=this.r
-    if(!/^[0-9a-f-]{36}$/.test(id)||typeof id!=='string'||typeof name!=='string'||!name.trim()||name.length>16||!Array.isArray(av)||av.length!==3||!av.every(z=>Number.isInteger(z)&&z>=0&&z<6))return close(ws,'İsim veya karakter geçersiz.')
+    if(!/^[0-9a-f-]{36}$/.test(id)||typeof id!=='string'||typeof name!=='string'||!name.trim()||name.length>16||!Array.isArray(av)||![3,4].includes(av.length)||!av.every((z,k)=>Number.isInteger(z)&&z>=0&&z<[12,10,14,6][k]))return close(ws,'İsim veya karakter geçersiz.')
     if(a.make&&r)return close(ws,'Tekrar oda oluştur.')
     if(!a.make&&(!r||r.expires<=t))return close(ws,'Oda bulunamadı.')
-    if(!r)r=this.r={code:a.code,p:[],phase:'lobby',game:0,version:0,missing:{}}
+    if(!r)r=this.r={code:a.code,p:[],phase:'lobby',game:6,history:[],category:0,size:10,version:0,missing:{}}
     if(!r.p.some(p=>p.id===id)){
-      if(r.phase!=='lobby'||r.p.length>=6)return close(ws,'Oyun başladı veya oda dolu.')
+      if(r.phase!=='lobby'||r.p.length>=13)return close(ws,'Oyun başladı veya oda dolu.')
       if(r.p.some(p=>p.name===name))return close(ws,'Bu isim kullanılıyor.')
       r.p.push({id,name,av,score:0})
     }
@@ -139,8 +143,8 @@ export class Room {
     this.reset()
   }
   reset(){
-    let {code,p,game,version,missing,expires}=this.r
-    this.r={code,p,game,version,missing,expires,phase:'lobby'}
+    let {history,category,size,code,p,game,version,missing,expires}=this.r
+    this.r={history,category,size,code,p,game,version,missing,expires,phase:'lobby'}
   }
   webSocketMessage(ws,msg){
     let t=Date.now(),a=ws.deserializeAttachment()
@@ -173,12 +177,14 @@ export class Room {
     }
     let old=r.phase
     if(me===0&&op==='lobby'){this.reset();return this.save()}
-    if(me===0&&op==='select'&&old==='lobby'&&Number.isInteger(value)&&value>=0&&value<6)r.game=value
-    else if(me===0&&op==='start'&&old==='lobby'&&r.p.length>=(r.game===2?3:2)){
-      r.p.forEach(p=>p.score=0);r.n=0;r.used=[];r.total=r.game<2?r.p.length*2:r.game===5?r.p.length:5;round(r,t)
+    if(me===0&&op==='select'&&old==='lobby'&&Number.isInteger(value)&&value>=0&&value<12)r.game=value
+    else if(me===0&&old==='lobby'&&op==='category'&&Number.isInteger(value)&&value>=0&&value<=5)r.category=value
+    else if(me===0&&old==='lobby'&&op==='size'&&[5,10,20,40].includes(value))r.size=value
+    else if(me===0&&op==='start'&&(r.game!==11||r.p.length===2)&&old==='lobby'&&r.p.length>=(r.game===2?3:2)){
+      r.p.forEach(p=>p.score=0);r.n=0;r.used=[];r.history??=[];r.total=r.game===6?r.size||10:r.game===7||r.game===11?3:r.game===10?10:r.game<2?r.p.length*2:r.game===5?r.p.length:5;round(r,t)
     }else if(me===0&&op==='next'&&old==='result'&&r.n===n){
       if(++r.n===r.total)r.phase='done';else round(r,t)
-    }else if(active(r)&&n===r.n&&['choose','vote','submit','story','chat'].includes(op)){
+    }else if(active(r)&&n===r.n&&['move','choose','vote','submit','story','chat'].includes(op)){
       update(r,me,op,value,t)
     }else return
     if(old!==r.phase){r.hint=false;r.expires=t+10800000}
@@ -199,7 +205,7 @@ export class Room {
     if(!this.r)return this.schedule()
     for(let i=this.r.p.length-1;i>=0;i--)if(this.r.missing[this.r.p[i].id]<=t||this.r.expires<=t)this.remove(i)
     let r=this.r
-    if(active(r)&&t>=r.end){update(r,-1,'tick',null,t);r.hint=false}
+    if(active(r)&&(t>=r.end||r.game===9&&!r.light&&t>=r.flash)){update(r,-1,'tick',null,t);r.hint=false}
     if(r.phase==='play'&&r.game<2&&r.end-t<=25000)r.hint=true
     this.save(true)
   }
