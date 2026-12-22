@@ -1,10 +1,10 @@
 # Misket
 
-[Klasik sürümü oyna](https://turkkartali9.github.io/Misket/) · [Türkçe kurulum rehberi](BASLA.md)
+[Misket 3 oyna](https://turkkartali9.github.io/Misket/) · [Türkçe kurulum rehberi](BASLA.md)
 
-Misket 3, WebSocket üzerinden 2–13 kişilik odalarda oynanan 12 Türkçe oyun içerir. Bir takma ad ve karakter seç, oda kur ve beş karakterli kodu paylaş. Oda sahibi her oyun sonunda lobiye dönerek yeni bir oyun seçebilir.
+Misket 3, 2–13 kişilik odalarda oynanan 12 Türkçe oyun içerir. Bir takma ad ve karakter seç, oda kur ve beş karakterli kodu paylaş. Oda sahibi her oyun sonunda lobiye dönerek yeni bir oyun seçebilir.
  
-Arkadaşlarınla aynı bağlantıyı kullan. GitHub Pages üzerinde altı oyunlu klasik sürüm mevcut HTTP oda sunucusuna bağlanır. Yeni oyunları denemek için aşağıdaki yerel kurulum adımlarını izle. Kendi kurduğun WebSocket sunucusunun odaları ayrıdır.
+Arkadaşlarınla aynı bağlantıyı kullan. GitHub Pages ve [Misket oyun sunucusu](https://misket-oyun-62.publicecho257.chatgpt.site) aynı 12 oyunu ve aynı odaları kullanır. Kendi kurduğun WebSocket sunucusunun odaları ayrıdır.
 
 | Oyun | Nasıl oynanır? |
 | --- | --- |
@@ -48,7 +48,7 @@ Hata bildirirken oynadığın modu, tarayıcıyı ve sorunu tekrarlamak için ge
 
 ## GitHub Pages sürümü
 
-GitHub Pages, main dalındaki docs klasörünü yayınlar. Bu sürümün istemci kodu src/pages-client.tsx dosyasındadır. API adresi docs/index.html dosyasının başında tanımlanır. WebSocket sürümü public klasöründen bağımsız olarak yayınlanır.
+GitHub Pages, main dalındaki docs klasörünü yayınlar. Bu sürümün istemci kodu src/pages-client.tsx dosyasındadır. `npm run build` komutu hem docs hem public arayüzlerini derler. Pages API adresi build.mjs içinde tanımlanır. WebSocket sürümü public klasöründen bağımsız olarak yayınlanır.
 
 ## Lisans
 

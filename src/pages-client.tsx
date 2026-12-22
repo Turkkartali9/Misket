@@ -1,12 +1,22 @@
 // @ts-nocheck
 'use client'
 import {useState as state,useRef,useEffect} from 'react'
-import {Buddy,Art,colors} from './art'
+import {Buddy,Art,colors,Badge} from './art'
 import {UsersRound,Plus,Copy,Dices,SlidersHorizontal,CircleHelp,Gamepad2,Volume2,VolumeX,LogOut,X,Hash,Sparkles,Star} from 'lucide-react'
 import {EyeOff,VenetianMask,Brain,Vote,Drama,Undo2,Eraser,Trash2} from 'lucide-react'
-const titles=['Çiz Bakalım','Kör Çizer','Katil Kim?','Aynı Kafa','Kim Yapar?','İki Doğru']
-const rules=['Üç kelimeden birini seç ve 75 saniyede çiz. Hızlı bilen daha çok puan alır. Çizene her doğru tahmin için 50 puan!','Kendi çizgilerini göremeden çiz! Diğerleri 90 saniye boyunca tahmin etsin. Eserin tur sonunda ortaya çıkar.','3–6 kişi. Tanıklar olay yerini bilir. Katil, yeri bilmeden tanık gibi davranır. İfadeleri karşılaştırın, tartışın ve oylayın. Eşitlikte katil kaçar.','Birbirinize söylemeden aynı cevabı yazmaya çalışın. Her eşleşme 50 puan.','Bu grupta bunu en çok kim yapar? Gizli oy ver. En çok oy alan kişiyi seçtiysen 100 puan!','İki gerçek, bir uydurma yaz. Arkadaşların hangisinin yalan olduğunu bulsun. Her kandırdığın kişi için 50 puan, bilene 100 puan!']
-function Icon({i}){let Tag=[null,EyeOff,VenetianMask,Brain,Vote,Drama][i];return Tag?<Tag className="symbol" fill={['','#fff','#b19af9','#ffb5ce','#fff','#ffe886'][i]}/>:<Art i={0}/>}
+import {Arcade,Settings} from './arcade'
+import {Trophy,Footprints,Grid2X2,CircleDot} from 'lucide-react'
+const looks=[colors,['Neşeli','Havalı','Kıkırdak','Şaşkın','Meraklı','Hayret','Kahkaha','Hayran','Sersem','Göz kırp'],['Şapka','Taç','Filiz','Tavşan','Peruk','Yok','Fiyonk','Kulaklık','Aşçı','Büyücü','Hale','Parti','Pervane','Ördek'],['Misket','Kedi','Ayı','Canavar','Uzaylı','Balık']]
+function Closet({av,A}){
+ const [tab,change]=state(3)
+ return <><Buddy av={av}/><section className="tabs">{['Renk','Yüz','Aksesuar','Tür'].map((x,i)=><button key={x} className={i===tab?'chosen':''} onClick={()=>change(i)}>{x}</button>)}</section>
+ <div className={'closet c'+tab}>{looks[tab].map((name,i)=>{
+ let next=av.slice();next[tab]=i
+ return <button key={i} title={name} aria-pressed={av[tab]===i} className={av[tab]===i?'active':''} style={{background:tab?'white':name}} onClick={()=>A(next)}>{tab?<><Buddy av={next}/>{name}</>:av[0]===i?'✓':''}</button>})}</div></>
+}
+const titles=['Çiz Bakalım','Kör Çizer','Katil Kim?','Aynı Kafa','Kim Yapar?','İki Doğru','Bilgi Kapışması','Zıp Zıp','Renk Hafızası','Şipşak','Jet İşlem','Dörtle']
+const rules=['Üç kelimeden birini seç ve 75 saniyede çiz. Hızlı bilen daha çok puan alır. Çizene her doğru tahmin için 50 puan!','Kendi çizgilerini göremeden çiz! Diğerleri 90 saniye boyunca tahmin etsin. Eserin tur sonunda ortaya çıkar.','3–13 kişi. Tanıklar olay yerini bilir. Katil, yeri bilmeden tanık gibi davranır. İfadeleri karşılaştırın, tartışın ve oylayın. Eşitlikte katil kaçar.','Birbirinize söylemeden aynı cevabı yazmaya çalışın. Her eşleşme 50 puan.','Bu grupta bunu en çok kim yapar? Gizli oy ver. En çok oy alan kişiyi seçtiysen 100 puan!','İki gerçek, bir uydurma yaz. Arkadaşların hangisinin yalan olduğunu bulsun. Her kandırdığın kişi için 50 puan, bilene 100 puan!','Beş kategoriden birini veya karışık desteyi seç. 15 saniyede doğru cevabı bul, 100 puana ek olarak hızına göre 50 puana kadar bonus kazan.','Üç parkur, tek tuş! Koşarken boşluk tuşu veya dokunuşla boşlukları aş. Her metre 1, her yıldız 15 puan. Yıldızlar için yere yakın kal.','Işıklı şekilleri sırayla tekrarla. Her doğru konum 10 puan, kusursuz dizide hız bonusu! Her tur bir şekil eklenir.','Yeşil yanınca hemen bas. Erken basan puan alamaz. En hızlı tepki en çok puanı getirir.','10 tur, her işlem için 8 saniye! Doğru cevabı hızlı seç, 150 puana kadar kazan.','Sadece 2 kişi. Sütuna dokunup pulunu bırak. Yatay, dikey veya çapraz dört taşı sırala. 25 saniyede hamle yapmazsan tur rakibinin. Üç tur oynanır.']
+function Icon({i}){if([7,8,11].includes(i))return <Badge i={i}/>;if(i===9||i===10)return <Art i={i===9?5:3}/>;if(i>=6){let Shape=[Trophy,Footprints,Grid2X2,null,null,CircleDot][i-6];return <Shape className="symbol" fill={['#ffcc46','#faf6ff','#b790ff','','','#ff8fad'][i-6]}/>}let Tag=[null,EyeOff,VenetianMask,Brain,Vote,Drama][i];return Tag?<Tag className="symbol" fill={['','#fff','#b19af9','#ffb5ce','#fff','#ffe886'][i]}/>:<Art i={0}/>}
 const paint=['#26233a','#fc556d','#3377ee','#2cb477','#ffaf25','#9551ef','#90502f','#fff']
 function Board({r,send}){
 let canvas=useRef(),last=useRef(),lines=useRef(r.lines.slice()),undo=useRef([]),dirty=useRef(false),seq=useRef(r.seq),[pen,set]=state(0),[width,W]=state(5),mine=r.me===r.artist&&r.phase==='play',blind=mine&&r.game===1
@@ -26,7 +36,7 @@ useEffect(()=>{if(feed.current)feed.current.scrollTop=feed.current.scrollHeight}
 function form(op,placeholder){return <form onSubmit={e=>{e.preventDefault();if(val.trim()){send(op,val);V('')}}}><input value={val} placeholder={placeholder} maxLength={90} onChange={e=>V(e.target.value)}/><button className="join">Gönder</button></form>}
 let options=g===5?choices:p.map(x=>x.name)
 return <><b className="timer">{titles[g]} · Tur {r.n+1}/{r.total} {!done&&' · '+Math.max(0,Math.ceil((r.end-time)/1000))+' sn'}</b>
-{phase==='choose'?<><h2>{own?'Neyi çizeceksin?':p[artist].name+' kelime seçiyor…'}</h2><section>{choices.map((x,i)=><button key={x} onClick={()=>send('choose',i)}>{x}</button>)}</section></>:<>
+{g>=6?<Arcade r={r} send={send} time={time}/>:phase==='choose'?<><h2>{own?'Neyi çizeceksin?':p[artist].name+' kelime seçiyor…'}</h2><section>{choices.map((x,i)=><button key={x} onClick={()=>send('choose',i)}>{x}</button>)}</section></>:<>
 {draw&&<><h2>{done?'Çizilen • '+answer:own?'Çiz • '+answer:p[artist].name+' çiziyor'}</h2>{!own&&!done&&<b className="mask">{r.mask}</b>}</>}
 {g===2&&<><h2>{done?r.q:'Gizli rolün • '+r.role}</h2><p>{done?'Katil • '+p[r.killer].name+' — Olay yeri • '+answer:r.role==='Katil'?'Olay yerini bilmiyorsun. İnandırıcı bir ifade ver.':'Olay yeri • '+answer+'. Adını söylemeden bir ipucu ver.'}</p>{(vote||done)&&<div className="list">{p.map((x,i)=><p key={i}><b>{x.name}</b> · {entries[i]||'Sessiz kaldı'}</p>)}</div>}</>}
 {(g===3||g===4)&&<h2>{r.q}{g===4?'… Kim?':''}</h2>}
@@ -37,9 +47,9 @@ return <><b className="timer">{titles[g]} · Tur {r.n+1}/{r.total} {!done&&' · 
 {done&&<><div className="list">{p.map((x,i)=><p key={i}><b>{x.name}</b> {g===3?entries[i]:options[votes[i]]} <b>+{r.gain[i]}</b></p>)}</div>{me===0?<button className="primary" onClick={()=>send('next')}>{r.n+1===r.total?'Sonuçlar':'Sonraki tur'}</button>:'Oda sahibi bekleniyor'}</>}
 </>}</>}
 export default function Home(){
-let [name,N]=state(''),[code,C]=state(''),[av,A]=state([0,0,0]),[modal,M]=state(-1),[r,R]=state(null),[msg,E]=state(''),[input,I]=state(''),[sound,S]=state(true),[time,T]=state(0),[busy,B]=state(false)
+let [name,N]=state(''),[code,C]=state(''),[av,A]=state([0,0,0,0]),[modal,M]=state(-1),[r,R]=state(null),[msg,E]=state(''),[input,I]=state(''),[sound,S]=state(true),[time,T]=state(0),[busy,B]=state(false)
 let live=useRef(null),offset=useRef(0),audio=useRef(null)
-useEffect(()=>{let params=new URLSearchParams(location.search);C(params.get('oda')?.slice(0,5)||'');N(localStorage.nick||'');if(localStorage.look)A(JSON.parse(localStorage.look));if(sessionStorage.room&&(!params.get('oda')||params.get('oda')===sessionStorage.room))send('join',null,sessionStorage.room)},[])
+useEffect(()=>{let params=new URLSearchParams(location.search);C(params.get('oda')?.slice(0,5)||'');N(localStorage.nick||'');try{let saved=JSON.parse(localStorage.look||'[]');A(looks.map((list,i)=>Number.isInteger(saved[i])&&list[saved[i]]?saved[i]:0))}catch{};if(sessionStorage.room&&(!params.get('oda')||params.get('oda')===sessionStorage.room))send('join',null,sessionStorage.room)},[])
 function ding(){if(!sound||!window.AudioContext)return;let a=audio.current??=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=580;g.gain.value=.06;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.16);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.17)}
 async function send(op,value,room){
 let start=live.current,enter=['create','join'].includes(op)
@@ -59,27 +69,28 @@ if(x.miss)E('Olmadı!');else if(op==='guess')E('')
 sessionStorage.room=x.code;R(live.current=x)
 }catch{E('Bağlantı kesildi. Tekrar dene.')}finally{if(enter)B(false)}
 }
-useEffect(()=>{if(!r)return;let waiting=false,h=setInterval(async()=>{if(waiting)return;waiting=true;await send('poll');waiting=false},r.phase==='play'?(r.game<2?500:750):1350),k=setInterval(()=>T(Date.now()+offset.current),500);return()=>{clearInterval(h);clearInterval(k)}},[r?.phase,r?.game,sound])
+useEffect(()=>{if(!r)return;let waiting=false,h=setInterval(async()=>{if(waiting)return;waiting=true;await send('poll');waiting=false},r.phase==='play'?(r.game===9&&!r.light?180:r.game<2?500:700):1350),k=setInterval(()=>T(Date.now()+offset.current),500);return()=>{clearInterval(h);clearInterval(k)}},[r?.phase,r?.game,sound])
 let host=r?.me===0,g=r?.game,playing=r?.phase==='play',ready=time>=r?.go
-function games(){return <div className="games">{titles.map((title,i)=><button key={title} className={'tile t'+i+(g===i?' active':'')} onClick={()=>host?send('select',i):M(i)}><Icon i={i}/>{title}</button>)}</div>}
+useEffect(()=>{if(r)window.scrollTo(0,0)},[r?.phase,r?.n])
+function games(){return <div className="games">{[6,7,8,9,10,11,0,1,2,3,4,5].map(i=><button key={i} className={'tile t'+i+(g===i?' active':'')} onClick={()=>host?send('select',i):M(i)}><Icon i={i}/>{titles[i]}<small>{i===11?"2":i===2?"3–13":"2–13"} kişi</small></button>)}</div>}
 function field(){return <div className="code"><Hash size={19}/><input placeholder="Oda kodu" aria-label="Oda kodu" maxLength={5} value={code} onChange={e=>C(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''))} onKeyDown={e=>e.key==='Enter'&&!busy&&send('join')}/></div>}
 return <main>
-<header><strong><i>••</i>misket</strong><section><button aria-label="Ses" onClick={()=>S(!sound)}>{sound?<Volume2/>:<VolumeX/>}</button><button onClick={()=>M(6)}><CircleHelp/><span>Nasıl oynanır?</span></button>{r&&<button aria-label="Odadan ayrıl" onClick={()=>send('leave')}><LogOut/></button>}</section></header>
+<header><strong><i>••</i>misket</strong><section><button aria-label="Ses" onClick={()=>S(!sound)}>{sound?<Volume2/>:<VolumeX/>}</button><button onClick={()=>M(12)}><CircleHelp/><span>Nasıl oynanır?</span></button>{r&&<button aria-label="Odadan ayrıl" onClick={()=>send('leave')}><LogOut/></button>}</section></header>
 {!r?<><article className="home">
 <div className="studio"><div className="stars"><Star fill="#ffda53"/><Sparkles fill="white"/><b>〰</b><b>✦</b></div>
-<Buddy av={av}/><section><button onClick={()=>M(7)}><SlidersHorizontal/>Karakterini düzenle</button><button aria-label="Rastgele karakter" onClick={()=>A(av.map(()=>Math.floor(Math.random()*6)))}><Dices/></button></section></div>
+<Buddy av={av}/><section><button onClick={()=>M(13)}><SlidersHorizontal/>Karakterini düzenle</button><button aria-label="Rastgele karakter" onClick={()=>A(looks.map(list=>Math.floor(Math.random()*list.length)))}><Dices/></button></section></div>
 <div className="entry"><h1>Hadi oynayalım!</h1>
 <label htmlFor="nick">Oyuncu adı</label><input id="nick" placeholder="İsmini yaz" maxLength={16} value={name} onChange={e=>N(e.target.value)}/>
-<button className="primary" disabled={busy} onClick={()=>send('create')}><Plus/>Oda oluştur</button>
+<button className="primary" disabled={busy} onClick={()=>send('create')}><Plus/>{busy?'Bağlanıyor…':'Oda oluştur'}</button>
 <div className="or">veya</div><section>{field()}<button className="join" disabled={busy} onClick={()=>send('join')}>Katıl</button></section></div></article>
-<div className="heading"><h2><Gamepad2/>Oyunlar</h2><section><UsersRound/>2–6 kişi</section></div>{games()}</>:<article className="room">
-<section><button onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'?oda='+r.code);E('Davet bağlantısı kopyalandı.')}catch{E('Oda kodu '+r.code)}}}>Oda {r.code} <Copy/></button><b>{r.p.length}/6 kişi</b></section>
-<section className="people">{r.p.map((p,i)=><div key={p.name}><Buddy av={p.av}/><b>{i===0?'♛ ':''}{p.name}{r.me===i?' (sen)':''}</b>{r.phase!=='lobby'?<div>{p.score} puan</div>:host&&i>0&&<button aria-label="Odadan çıkar" onClick={()=>send('kick',i)}><X/></button>}</div>)}</section>
-{r.phase==='lobby'?<><h2>{host?'Oyun seç':'Oda sahibi oyunu seçiyor'}</h2>{games()}<p>{rules[g]}</p>{r.p.length<(g===2?3:2)?<p>Oda koduna tıkla, davet bağlantısını arkadaşına gönder.</p>:host&&<button className="primary" onClick={()=>send('start')}>Oyunu başlat</button>}</>:r.phase==='done'?<><h1>🏆 {r.p.filter(p=>p.score===Math.max(...r.p.map(x=>x.score))).map(p=>p.name).join(', ')}</h1><p>Oyun bitti!</p></>:<>
-<Match r={r} send={send} time={time} key={r.n+"-"+r.phase}/></>}
+<div className="heading"><h2><Gamepad2/>Oyunlar</h2><section><UsersRound/>2–13 kişi</section></div>{games()}</>:<article className="room">
+<section><button onClick={async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+'?oda='+r.code);E('Davet bağlantısı kopyalandı.')}catch{E('Oda kodu '+r.code)}}}>Oda {r.code} <Copy/></button><b>{r.p.length}/13 kişi</b></section>
+<section className={'people '+(r.phase!=='lobby'&&r.phase!=='done'?'compact':'')}>{r.p.map((p,i)=><div className={r.phase==="result"&&r.gain[i]>0?"yay":""} key={p.name}><Buddy av={p.av}/><b>{i===0?'♛ ':''}{p.name}{r.me===i?' (sen)':''}</b>{r.phase!=='lobby'?<div>{p.score} puan</div>:host&&i>0&&<button aria-label="Odadan çıkar" onClick={()=>send('kick',i)}><X/></button>}</div>)}</section>
+{r.phase==='lobby'?<><h2>{host?'Oyun seç':'Oda sahibinin seçimi'}</h2><h2>{titles[g]}</h2><p>{rules[g]}</p>{g===6&&<Settings r={r} send={send} host={host}/>}{g===11&&r.p.length>2?<p>Dörtle için iki kişilik bir oda gerekiyor.</p>:r.p.length<(g===2?3:2)?<p>Oda koduna tıkla, davet bağlantısını arkadaşına gönder.</p>:host&&<button className="primary" onClick={()=>send('start')}>Oyunu başlat</button>}{games()}</>:r.phase==='done'?<><h1>🏆 {r.p.filter(p=>p.score===Math.max(...r.p.map(x=>x.score))).map(p=>p.name).join(', ')}</h1><p>Oyun bitti!</p></>:<>
+<Match r={r} send={send} time={time} key={r.epoch+"-"+r.n+"-"+r.phase}/></>}
 {host&&r.phase!=='lobby'&&<button onClick={()=>send('lobby')}>Lobiye dön</button>}</article>}
 {msg&&<button className="notice" onClick={()=>E('')}>{msg} <X/></button>}
 {modal>=0&&<div className="shade" onClick={()=>M(-1)}><article onClick={e=>e.stopPropagation()}><button className="close" aria-label="Kapat" onClick={()=>M(-1)}><X/></button>
-{modal===7?<><Buddy av={av}/>{['Renk','Yüz','Aksesuar'].map((label,j)=><div key={label}><b>{label}</b><section>{colors.map((color,i)=><button key={color} className={'dot '+(av[j]===i?'active':'')} aria-label={label+(i+1)} style={{background:j?'white':color}} onClick={()=>A(av.map((x,k)=>j===k?i:x))}>{j?i+1:''}</button>)}</section></div>)}</>:modal===6?<><h2>Nasıl oynanır?</h2><p>Karakterini ve adını seç. Oda oluşturup kodu arkadaşlarına gönder veya onların koduyla katıl.</p><p>2–6 kişi hazır olduğunda oda sahibi oyunu seçip başlatır. Her oyunun kendi puanlama kuralı var. En yüksek puan kazanır!</p></>:<><Icon i={modal}/><h2>{titles[modal]}</h2><p>{rules[modal]}</p></>}
-<button className="primary" onClick={()=>M(-1)}>Tamam</button></article></div>}
+{modal===13?<Closet av={av} A={A}/>:modal===12?<><h2>Nasıl oynanır?</h2><p>Karakterini ve adını seç. Oda oluşturup kodu arkadaşlarına gönder veya onların koduyla katıl.</p><p>Dörtle iki, Katil Kim en az üç kişiyle oynanır. 2–13 kişi hazır olduğunda oda sahibi oyunu seçip başlatır. Her oyunun kendi puanlama kuralı var. En yüksek puan kazanır!</p></>:<><Icon i={modal}/><h2>{titles[modal]}</h2><p>{rules[modal]}</p></>}
+<button className="primary" onClick={()=>{localStorage.look=JSON.stringify(av);M(-1)}}>Tamam</button></article></div>}
 </main>}
